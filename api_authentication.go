@@ -254,7 +254,7 @@ type AuthenticationCreateAuthLoginPasswordParams struct {
 /*
 CreateAuthLoginPassword Sign in with email and password
 
-Authenticates with an email address and plaintext password. Returns a short-lived access token in the response body and sets a long-lived refresh token cookie (`__Host-token`, or `token` when `AUTH_COOKIE_SECURE` is false). Returns `401` if the credentials do not match or email-and-password sign-in is disabled for the account.
+Authenticates with an email address and plaintext password. Returns a short-lived access token in the response body and sets a long-lived refresh token cookie (`__Host-token`, or `token` when `AUTH_COOKIE_SECURE` is false). Returns `401` if the credentials do not match or email-and-password sign-in is disabled for the account. Returns `429`, with a `Retry-After` header in seconds, after 10 failed attempts for one email address from one IP address within 15 minutes or 50 failed attempts for one email address within an hour or 50 failed attempts from one IP address within 15 minutes.
 */
 func (a *AuthenticationService) CreateAuthLoginPassword(ctx context.Context, authLoginPassReqBody AuthLoginPassReqBody, params *AuthenticationCreateAuthLoginPasswordParams) (*AuthLoginResBody, error) {
 	r := requestForAuthenticationCreateAuthLoginPassword{
@@ -495,6 +495,8 @@ CreateAuthLoginToken Sign in with a magic link token
 Exchanges a magic link token (issued by `POST /v1/auth/send-token`, or in a data collection invitation) for an access token and a refresh token cookie.
 
 Returns `401` when the link can't be used, with `detail` saying why: `token-expired` (the link is genuine but too old; request a new one), `token-invalid` (the token is malformed or was not issued by spaciv), or `auth-method-not-allowed` (the account named by `hostname` doesn't allow magic-link sign-in).
+
+Returns `429`, with a `Retry-After` header in seconds, after 30 invalid or expired tokens from one IP address within 15 minutes.
 */
 func (a *AuthenticationService) CreateAuthLoginToken(ctx context.Context, authLoginTokenReqBody AuthLoginTokenReqBody, params *AuthenticationCreateAuthLoginTokenParams) (*AuthLoginResBody, error) {
 	r := requestForAuthenticationCreateAuthLoginToken{
@@ -710,7 +712,7 @@ type requestForAuthenticationCreateAuthProof struct {
 /*
 CreateAuthProof Prove a person without choosing an account
 
-Exchanges a magic link token that names no account — from signup, an invitation or a sign-in email sent without an account — for an identity proof and the accounts the person belongs to. The proof is not an access token: use it to enter one of the accounts (`POST /v1/auth/proof/enter`) or to create the person's first (`POST /v1/auth/proof/complete-signup`). `enterable` is true for accounts that accept magic-link sign-in; for the others, sign in on the account's page with one of `signInMethods`. Returns `401` with `token-expired` or `token-invalid` when the link can't be used.
+Exchanges a magic link token that names no account — from signup, an invitation or a sign-in email sent without an account — for an identity proof and the accounts the person belongs to. The proof is not an access token: use it to enter one of the accounts (`POST /v1/auth/proof/enter`) or to create the person's first (`POST /v1/auth/proof/complete-signup`). `enterable` is true for accounts that accept magic-link sign-in; for the others, sign in on the account's page with one of `signInMethods`. Returns `401` with `token-expired` or `token-invalid` when the link can't be used. Returns `429`, with a `Retry-After` header in seconds, after 30 invalid or expired tokens from one IP address, counted with `POST /v1/auth/login-token` within 15 minutes.
 */
 func (a *AuthenticationService) CreateAuthProof(ctx context.Context, proofCreateReqBody ProofCreateReqBody) (*ProofCreateResBody, error) {
 	r := requestForAuthenticationCreateAuthProof{
@@ -1288,7 +1290,7 @@ type requestForAuthenticationCreateAuthSendPasswordReset struct {
 /*
 CreateAuthSendPasswordReset Request a password reset
 
-Sends a password-reset email to the given address. Always returns `200` regardless of whether the address is registered, to avoid account enumeration. The emailed token is valid for 15 minutes and must be passed to `PUT /v1/auth/password`.
+Sends a password-reset email to the given address. Always returns `200` regardless of whether the address is registered, to avoid account enumeration. The emailed token is valid for 15 minutes and must be passed to `PUT /v1/auth/password`. Returns `422` unless `email` is a plain address, without a display name. Returns `429`, with a `Retry-After` header in seconds, after 5 emails to one address within an hour or 100 requests from one IP address within an hour.
 */
 func (a *AuthenticationService) CreateAuthSendPasswordReset(ctx context.Context, sendPasswordPutReqBody SendPasswordPutReqBody) error {
 	r := requestForAuthenticationCreateAuthSendPasswordReset{
@@ -1385,7 +1387,7 @@ type requestForAuthenticationCreateAuthSendToken struct {
 /*
 CreateAuthSendToken Send a magic link sign-in email
 
-Sends a one-time sign-in link to the given email address. Always returns `200` regardless of whether the address is registered, to avoid account enumeration. The link is valid for 15 minutes; pass its token to `POST /v1/auth/login-token`.
+Sends a one-time sign-in link to the given email address. Always returns `200` regardless of whether the address is registered, to avoid account enumeration. The link is valid for 15 minutes; pass its token to `POST /v1/auth/login-token`. Returns `422` unless `email` is a plain address, without a display name. Returns `429`, with a `Retry-After` header in seconds, after 5 emails to one address within an hour or 100 requests from one IP address within an hour.
 */
 func (a *AuthenticationService) CreateAuthSendToken(ctx context.Context, authSendTokenReqBody AuthSendTokenReqBody) error {
 	r := requestForAuthenticationCreateAuthSendToken{
@@ -1918,7 +1920,7 @@ type requestForAuthenticationUpdateAuthPassword struct {
 /*
 UpdateAuthPassword Set a new password
 
-Sets the password for the user identified by a password-reset token (issued by `POST /v1/auth/send-password-reset`). Returns `401` if the token is invalid or expired.
+Sets the password for the user identified by a password-reset token (issued by `POST /v1/auth/send-password-reset`). Returns `401` if the token is invalid or expired, and `422` if the password is shorter than 12 characters or longer than 72 bytes.
 */
 func (a *AuthenticationService) UpdateAuthPassword(ctx context.Context, passwordPutReqBody PasswordPutReqBody) error {
 	r := requestForAuthenticationUpdateAuthPassword{

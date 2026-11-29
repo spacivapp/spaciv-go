@@ -3078,7 +3078,10 @@ paths:
         \ a short-lived access token in the response body and sets a long-lived refresh\
         \ token cookie (`__Host-token`, or `token` when `AUTH_COOKIE_SECURE` is false).\
         \ Returns `401` if the credentials do not match or email-and-password sign-in\
-        \ is disabled for the account."
+        \ is disabled for the account. Returns `429`, with a `Retry-After` header\
+        \ in seconds, after 10 failed attempts for one email address from one IP address\
+        \ within 15 minutes or 50 failed attempts for one email address within an\
+        \ hour or 50 failed attempts from one IP address within 15 minutes."
       operationId: authentication_create-auth-login-password
       parameters:
       - explode: true
@@ -3186,6 +3189,8 @@ paths:
         Exchanges a magic link token (issued by `POST /v1/auth/send-token`, or in a data collection invitation) for an access token and a refresh token cookie.
 
         Returns `401` when the link can't be used, with `detail` saying why: `token-expired` (the link is genuine but too old; request a new one), `token-invalid` (the token is malformed or was not issued by spaciv), or `auth-method-not-allowed` (the account named by `hostname` doesn't allow magic-link sign-in).
+
+        Returns `429`, with a `Retry-After` header in seconds, after 30 invalid or expired tokens from one IP address within 15 minutes.
       operationId: authentication_create-auth-login-token
       parameters:
       - explode: true
@@ -3328,9 +3333,10 @@ paths:
       x-sdk-params: false
   /v1/auth/password:
     put:
-      description: Sets the password for the user identified by a password-reset token
-        (issued by `POST /v1/auth/send-password-reset`). Returns `401` if the token
-        is invalid or expired.
+      description: "Sets the password for the user identified by a password-reset\
+        \ token (issued by `POST /v1/auth/send-password-reset`). Returns `401` if\
+        \ the token is invalid or expired, and `422` if the password is shorter than\
+        \ 12 characters or longer than 72 bytes."
       operationId: authentication_update-auth-password
       parameters: []
       requestBody:
@@ -3363,7 +3369,10 @@ paths:
         \ or to create the person's first (`POST /v1/auth/proof/complete-signup`).\
         \ `enterable` is true for accounts that accept magic-link sign-in; for the\
         \ others, sign in on the account's page with one of `signInMethods`. Returns\
-        \ `401` with `token-expired` or `token-invalid` when the link can't be used."
+        \ `401` with `token-expired` or `token-invalid` when the link can't be used.\
+        \ Returns `429`, with a `Retry-After` header in seconds, after 30 invalid\
+        \ or expired tokens from one IP address, counted with `POST /v1/auth/login-token`\
+        \ within 15 minutes."
       operationId: authentication_create-auth-proof
       parameters: []
       requestBody:
@@ -3603,7 +3612,10 @@ paths:
       description: "Sends a password-reset email to the given address. Always returns\
         \ `200` regardless of whether the address is registered, to avoid account\
         \ enumeration. The emailed token is valid for 15 minutes and must be passed\
-        \ to `PUT /v1/auth/password`."
+        \ to `PUT /v1/auth/password`. Returns `422` unless `email` is a plain address,\
+        \ without a display name. Returns `429`, with a `Retry-After` header in seconds,\
+        \ after 5 emails to one address within an hour or 100 requests from one IP\
+        \ address within an hour."
       operationId: authentication_create-auth-send-password-reset
       parameters: []
       requestBody:
@@ -3632,7 +3644,10 @@ paths:
       description: "Sends a one-time sign-in link to the given email address. Always\
         \ returns `200` regardless of whether the address is registered, to avoid\
         \ account enumeration. The link is valid for 15 minutes; pass its token to\
-        \ `POST /v1/auth/login-token`."
+        \ `POST /v1/auth/login-token`. Returns `422` unless `email` is a plain address,\
+        \ without a display name. Returns `429`, with a `Retry-After` header in seconds,\
+        \ after 5 emails to one address within an hour or 100 requests from one IP\
+        \ address within an hour."
       operationId: authentication_create-auth-send-token
       parameters: []
       requestBody:
