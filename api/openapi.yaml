@@ -4532,11 +4532,10 @@ paths:
       x-sdk-params: true
   /v1/data-collections/{id}/contribution:
     get:
-      description: "Returns the authenticated contributor's current contribution for\
-        \ the survey, creating one if none exists yet with each answer step at its\
-        \ initial answer. For anonymous and public surveys the contribution is keyed\
-        \ to the caller's session rather than their user account. Requires the *View\
-        \ contribution* or *Contribute to public data collection* permission."
+      description: |-
+        Returns the authenticated contributor's current contribution for the survey, creating one if none exists yet with each answer step at its initial answer. For anonymous and public surveys the contribution is keyed to the caller's session rather than their user account.
+
+        For surveys whose contributors sign in, contributions are written in the background after launch: until the caller's is written this returns `409 contributions-pending`, and `404` if the caller is not one of the survey's contributors. Requires the *View contribution* or *Contribute to public data collection* permission.
       operationId: contributions_get-data-collections-contribution
       parameters:
       - explode: false

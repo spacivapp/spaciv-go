@@ -261,7 +261,9 @@ type requestForContributionsGetDataCollectionsContribution struct {
 /*
 GetDataCollectionsContribution Get the caller's contribution for a survey
 
-Returns the authenticated contributor's current contribution for the survey, creating one if none exists yet with each answer step at its initial answer. For anonymous and public surveys the contribution is keyed to the caller's session rather than their user account. Requires the *View contribution* or *Contribute to public data collection* permission.
+Returns the authenticated contributor's current contribution for the survey, creating one if none exists yet with each answer step at its initial answer. For anonymous and public surveys the contribution is keyed to the caller's session rather than their user account.
+
+For surveys whose contributors sign in, contributions are written in the background after launch: until the caller's is written this returns `409 contributions-pending`, and `404` if the caller is not one of the survey's contributors. Requires the *View contribution* or *Contribute to public data collection* permission.
 */
 func (a *ContributionsService) GetDataCollectionsContribution(ctx context.Context, id string) (*GetContributionRes, error) {
 	r := requestForContributionsGetDataCollectionsContribution{
