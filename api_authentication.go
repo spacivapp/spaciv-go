@@ -494,7 +494,7 @@ CreateAuthLoginToken Sign in with a magic link token
 
 Exchanges a magic link token (issued by `POST /v1/auth/send-token`, or in a data collection invitation) for an access token and a refresh token cookie.
 
-Returns `401` when the link can't be used, with `detail` saying why: `token-expired` (the link is genuine but too old; request a new one), `token-invalid` (the token is malformed or was not issued by spaciv), or `auth-method-not-allowed` (the account named by `hostname` doesn't allow magic-link sign-in).
+Returns `401` when the link can't be used, with `detail` saying why: `token-expired` (the link is genuine but too old; request a new one), `token-invalid` (the token is malformed or was not issued by spaciv), `auth-method-not-allowed` (the account named by `hostname` doesn't allow magic-link sign-in), or `unknown-hostname` (no account has that hostname).
 
 Returns `429`, with a `Retry-After` header in seconds, after 30 invalid or expired tokens from one IP address within 15 minutes.
 */

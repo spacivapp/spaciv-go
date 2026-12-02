@@ -282,7 +282,7 @@ paths:
       description: |-
         Enables or disables sign-in methods for the account the access token was issued for, and returns the full set as it now stands. Methods left out of the body keep their current setting, and a method listed more than once takes its last entry.
 
-        Disabling the last enabled method returns `400 last-auth-option-disabled`, and enabling `sso` returns `400 sso-not-configured` when the account has no OIDC provider or `400 sso-multiple-providers` when it has more than one, as signing in with SSO resolves exactly one provider. An `sso` method already enabled without exactly one provider does not count as an enabled method. Disabling `sso` stops sign-in through the account's own identity provider; an account whose single sign-on comes from a centrally managed shared provider keeps that route whatever this setting says. A concurrent change to the account's sign-in methods, or removal of the OIDC provider the result relies on, returns `409 auth-options-changed`, and the request may be retried. Requires the *Manage my account* permission.
+        `public` lets people without an account sign in to take the account's public surveys; it is not a member sign-in method, so it never counts as the last enabled method. Disabling the last enabled member method returns `400 last-auth-option-disabled`, and enabling `sso` returns `400 sso-not-configured` when the account has no OIDC provider or `400 sso-multiple-providers` when it has more than one, as signing in with SSO resolves exactly one provider. An `sso` method already enabled without exactly one provider does not count as an enabled method. Disabling `sso` stops sign-in through the account's own identity provider; an account whose single sign-on comes from a centrally managed shared provider keeps that route whatever this setting says. A concurrent change to the account's sign-in methods, or removal of the OIDC provider the result relies on, returns `409 auth-options-changed`, and the request may be retried. Requires the *Manage my account* permission.
       operationId: accounts_update-auth-options
       parameters: []
       requestBody:
@@ -3188,7 +3188,7 @@ paths:
       description: |-
         Exchanges a magic link token (issued by `POST /v1/auth/send-token`, or in a data collection invitation) for an access token and a refresh token cookie.
 
-        Returns `401` when the link can't be used, with `detail` saying why: `token-expired` (the link is genuine but too old; request a new one), `token-invalid` (the token is malformed or was not issued by spaciv), or `auth-method-not-allowed` (the account named by `hostname` doesn't allow magic-link sign-in).
+        Returns `401` when the link can't be used, with `detail` saying why: `token-expired` (the link is genuine but too old; request a new one), `token-invalid` (the token is malformed or was not issued by spaciv), `auth-method-not-allowed` (the account named by `hostname` doesn't allow magic-link sign-in), or `unknown-hostname` (no account has that hostname).
 
         Returns `429`, with a `Retry-After` header in seconds, after 30 invalid or expired tokens from one IP address within 15 minutes.
       operationId: authentication_create-auth-login-token
@@ -16934,6 +16934,7 @@ components:
           - email_password
           - magic_link
           - sso
+          - public
           type: string
         enabled:
           description: Whether members may sign in with this method.
