@@ -4375,7 +4375,7 @@ paths:
     delete:
       description: Permanently deletes the survey and its associated contribution
         data. This action cannot be undone. Requires the *Configure crowd modelling*
-        permission.
+        permission. Returns 404 if the survey does not exist.
       operationId: data-collection_delete
       parameters:
       - explode: false
@@ -4453,18 +4453,25 @@ paths:
         \ one in order and `clearQuestions` empties it. Returns 400 if a question\
         \ does not exist, two questions share a step ID or ask the same option of\
         \ a property, or a ranked-picks step has no property to pick from. Requires\
-        \ the *Configure crowd modelling* permission. Returns 400 if `anonymisationProperty`\
-        \ names a property that does not exist, or that is not a tree property for\
-        \ email or preferred-channel authentication. Also returns 400 if an already-set\
-        \ anonymisation property or authentication mode is changed, or status is moved\
-        \ back to draft, once the survey has left draft; an empty property or mode\
-        \ may still be set. The object group ID in an email or preferred-channel authentication\
-        \ mode is only locked until contributors have been uploaded. For email or\
-        \ preferred-channel authentication, `contributors` lists each contributor's\
-        \ user ID and their nodes on the anonymisation property; a non-empty list\
-        \ replaces the stored one and `clearContributors` empties it. Sending both\
-        \ returns 400. Switching a draft to anonymous or public authentication clears\
-        \ its contributors. Returns 400 if contributors are uploaded for anonymous\
+        \ the *Configure crowd modelling* permission. Returns 404 if the survey does\
+        \ not exist. Returns 400 if `anonymisationProperty` names a property that\
+        \ does not exist, or that is not a tree property for email or preferred-channel\
+        \ authentication. Also returns 400 if an already-set anonymisation property\
+        \ or authentication mode is changed, or status is moved back to draft, once\
+        \ the survey has left draft; an empty property or mode may still be set. An\
+        \ authentication mode sent with an empty ID keeps the stored object group\
+        \ for email or preferred-channel authentication, and for anonymous or public\
+        \ authentication takes `anonymisationProperty` if sent, otherwise the stored\
+        \ anonymisation property; anonymous or public authentication left without\
+        \ an anonymisation property returns 400. For an anonymous or public survey,\
+        \ `anonymisationProperty` sent without an authentication mode replaces the\
+        \ property in its authentication mode. The object group ID in an email or\
+        \ preferred-channel authentication mode is only locked until contributors\
+        \ have been uploaded. For email or preferred-channel authentication, `contributors`\
+        \ lists each contributor's user ID and their nodes on the anonymisation property;\
+        \ a non-empty list replaces the stored one and `clearContributors` empties\
+        \ it. Sending both returns 400. Switching a draft to anonymous or public authentication\
+        \ clears its contributors. Returns 400 if contributors are uploaded for anonymous\
         \ or public authentication, if a contributor is listed twice, is not a user\
         \ of the account, or names a node that is not on the anonymisation property,\
         \ if the contributors change or are cleared once the survey has left draft,\
