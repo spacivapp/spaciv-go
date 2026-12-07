@@ -66,8 +66,6 @@ type APIClient struct {
 
 	DataCollection *DataCollectionService
 
-	Datasets *DatasetsService
-
 	Files *FilesService
 
 	FloorPlans *FloorPlansService
@@ -89,6 +87,8 @@ type APIClient struct {
 	Projects *ProjectsService
 
 	Properties *PropertiesService
+
+	Questions *QuestionsService
 
 	Scenarios *ScenariosService
 
@@ -130,7 +130,6 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.Contributions = (*ContributionsService)(&c.common)
 	c.Dashboards = (*DashboardsService)(&c.common)
 	c.DataCollection = (*DataCollectionService)(&c.common)
-	c.Datasets = (*DatasetsService)(&c.common)
 	c.Files = (*FilesService)(&c.common)
 	c.FloorPlans = (*FloorPlansService)(&c.common)
 	c.Integrations = (*IntegrationsService)(&c.common)
@@ -142,6 +141,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.ObjectGroups = (*ObjectGroupsService)(&c.common)
 	c.Projects = (*ProjectsService)(&c.common)
 	c.Properties = (*PropertiesService)(&c.common)
+	c.Questions = (*QuestionsService)(&c.common)
 	c.Scenarios = (*ScenariosService)(&c.common)
 	c.Scripts = (*ScriptsService)(&c.common)
 	c.Service = (*ServiceService)(&c.common)

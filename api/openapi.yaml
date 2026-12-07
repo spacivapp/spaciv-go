@@ -118,9 +118,9 @@ tags:
   name: Top-down models
 - description: Demand estimates derived from a top-down model.
   name: Needs
-- description: "Questions: reusable sections of survey steps that data collections\
-    \ ask contributors."
-  name: Datasets
+- description: Reusable sections of survey steps that data collections ask contributors.
+    Their paths and permissions call them datasets.
+  name: Questions
 - description: "Surveys sent to colleagues to gather demand data, and the links and\
     \ QR codes that open them."
   name: Data collection
@@ -4778,7 +4778,7 @@ paths:
     get:
       description: "Returns the questions of the template account that `POST /v1/dataset-templates/{id}/copy`\
         \ can copy into the account. Requires the *Edit datasets* permission."
-      operationId: datasets_list-dataset-templates
+      operationId: questions_list-dataset-templates
       parameters: []
       responses:
         "200":
@@ -4795,7 +4795,7 @@ paths:
           description: Error
       summary: List template questions
       tags:
-      - Datasets
+      - Questions
       x-sdk-params: false
   /v1/dataset-templates/{id}/copy:
     post:
@@ -4809,7 +4809,7 @@ paths:
         \ it will read lacks, or restoring it would ask an option twice in a data\
         \ collection using it. Requires the *Edit datasets* and *Edit properties*\
         \ permissions."
-      operationId: datasets_create-dataset-templates-copy
+      operationId: questions_create-dataset-templates-copy
       parameters:
       - description: ID of the template question to copy.
         explode: false
@@ -4842,7 +4842,7 @@ paths:
           description: Error
       summary: Copy a template question
       tags:
-      - Datasets
+      - Questions
       x-sdk-params: false
   /v1/datasets:
     get:
@@ -4850,7 +4850,7 @@ paths:
         \ by name. Callers with only the *View public datasets* permission see solely\
         \ questions marked as public. Requires the *View datasets* or *View public\
         \ datasets* permission."
-      operationId: datasets_list
+      operationId: questions_list-datasets
       parameters: []
       responses:
         "200":
@@ -4865,16 +4865,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
-      summary: List datasets
+      summary: List questions
       tags:
-      - Datasets
+      - Questions
       x-sdk-params: false
     post:
       description: "Creates a question with the given steps and returns its UUID.\
         \ The properties its steps read, and the options they ask, must already exist;\
         \ creating a question creates none. Returns `400` on the same step problems\
         \ as `PATCH /v1/datasets/{id}`. Requires the *Edit datasets* permission."
-      operationId: datasets_create
+      operationId: questions_create-datasets
       parameters: []
       requestBody:
         content:
@@ -4895,16 +4895,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
-      summary: Create a dataset
+      summary: Create a question
       tags:
-      - Datasets
+      - Questions
       x-sdk-params: false
   /v1/datasets/{id}:
     delete:
       description: Permanently removes the specified question. The properties its
         steps read are left alone. Returns `409` if a data collection that has left
         draft uses the question. Requires the *Edit datasets* permission.
-      operationId: datasets_delete
+      operationId: questions_delete-datasets
       parameters:
       - explode: false
         in: path
@@ -4922,9 +4922,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
-      summary: Delete a dataset
+      summary: Delete a question
       tags:
-      - Datasets
+      - Questions
       x-sdk-params: false
     get:
       description: "Returns the question identified by `id`: a section of a survey\
@@ -4933,7 +4933,7 @@ paths:
         \ permission; returns `403` if the question is private and the caller only\
         \ holds *View public datasets*. The response's `ETag` is the question's version;\
         \ send it as `If-Match` when updating the question."
-      operationId: datasets_get
+      operationId: questions_get-datasets
       parameters:
       - explode: false
         in: path
@@ -4963,9 +4963,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
-      summary: Get a dataset
+      summary: Get a question
       tags:
-      - Datasets
+      - Questions
       x-sdk-params: false
     patch:
       description: "Updates the specified question. Only fields supplied in the request\
@@ -4986,7 +4986,7 @@ paths:
         \ question keeps changing concurrently while the update is retried. The response's\
         \ `ETag` is the question's version after the change. Requires the *Edit datasets*\
         \ permission."
-      operationId: datasets_update
+      operationId: questions_update-datasets
       parameters:
       - explode: false
         in: path
@@ -5032,10 +5032,54 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
-      summary: Update a dataset
+      summary: Update a question
       tags:
-      - Datasets
+      - Questions
       x-sdk-params: true
+  /v1/datasets/{id}/copy:
+    post:
+      description: "Adds a copy of the question under the given name and returns the\
+        \ copy's ID. The copy has the original's description, visibility and steps,\
+        \ step IDs included, so it reads and writes the same properties, and its wording\
+        \ can be changed with `PATCH /v1/datasets/{id}` without changing the original's.\
+        \ Because their step IDs are the same, the copy and the original can't both\
+        \ be in one data collection. Returns `404` if the account has no such question.\
+        \ Requires the *View datasets* and *Edit datasets* permissions."
+      operationId: questions_create-datasets-copy
+      parameters:
+      - description: ID of the question to copy.
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          description: ID of the question to copy.
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DatasetCopyParamsWrapperBody"
+        required: true
+        x-sdk-example: "{'name': 'example'}"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetAddResponseBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Copy a question
+      tags:
+      - Questions
+      x-sdk-params: false
   /v1/floorplans:
     get:
       description: "Returns a summary of every floor plan for the account. Use `GET\
@@ -13907,6 +13951,17 @@ components:
       - published
       - steps
       - visualisationType
+    DatasetCopyParamsWrapperBody:
+      additionalProperties: false
+      example:
+        name: name
+      properties:
+        name:
+          description: The copy's name.
+          minLength: 1
+          type: string
+      required:
+      - name
     DatasetCreate:
       additionalProperties: false
       example:

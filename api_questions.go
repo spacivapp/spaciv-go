@@ -19,118 +19,11 @@ import (
 )
 
 
-type DatasetsService service
+type QuestionsService service
 
-type requestForDatasetsCreate struct {
+type requestForQuestionsCreateDatasetTemplatesCopy struct {
 	ctx context.Context
-	ApiService *DatasetsService
-	datasetCreate *DatasetCreate
-}
-
-/*
-Create Create a dataset
-
-Creates a question with the given steps and returns its UUID. The properties its steps read, and the options they ask, must already exist; creating a question creates none. Returns `400` on the same step problems as `PATCH /v1/datasets/{id}`. Requires the *Edit datasets* permission.
-*/
-func (a *DatasetsService) Create(ctx context.Context, datasetCreate DatasetCreate) (*DatasetAddResponseBody, error) {
-	r := requestForDatasetsCreate{
-		ApiService: a,
-		ctx: ctx,
-		datasetCreate: &datasetCreate,
-	}
-	result, _, err := a.executeCreate(r)
-	return result, err
-}
-
-func (a *DatasetsService) executeCreate(r requestForDatasetsCreate) (*DatasetAddResponseBody, *http.Response, error) {
-	var (
-		localVarHTTPMethod   = http.MethodPost
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *DatasetAddResponseBody
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatasetsAPIService.Create")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/v1/datasets"
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{"application/json"}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	// body params
-	localVarPostBody = r.datasetCreate
-	if r.ctx != nil {
-		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "DatasetsAPIService.Create")
-	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-			var v ErrorModel
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
-type requestForDatasetsCreateDatasetTemplatesCopy struct {
-	ctx context.Context
-	ApiService *DatasetsService
+	ApiService *QuestionsService
 	id string
 	templateCopyParamsWrapperBody *TemplateCopyParamsWrapperBody
 }
@@ -140,8 +33,8 @@ CreateDatasetTemplatesCopy Copy a template question
 
 Copies a question from the template account into the account and returns its ID: a new question, or with `restore` the account's own question with the same ID, replaced by the template's. The properties its steps target that the account lacks are copied too; properties it already has are left as they are, and a step's object group is left behind for the account to choose. Returns `404` if the template has no such question, and `400` if a step reads a property neither account has, asks for an option the property it will read lacks, or restoring it would ask an option twice in a data collection using it. Requires the *Edit datasets* and *Edit properties* permissions.
 */
-func (a *DatasetsService) CreateDatasetTemplatesCopy(ctx context.Context, id string, templateCopyParamsWrapperBody TemplateCopyParamsWrapperBody) (*DatasetAddResponseBody, error) {
-	r := requestForDatasetsCreateDatasetTemplatesCopy{
+func (a *QuestionsService) CreateDatasetTemplatesCopy(ctx context.Context, id string, templateCopyParamsWrapperBody TemplateCopyParamsWrapperBody) (*DatasetAddResponseBody, error) {
+	r := requestForQuestionsCreateDatasetTemplatesCopy{
 		ApiService: a,
 		ctx: ctx,
 		id: id,
@@ -151,7 +44,7 @@ func (a *DatasetsService) CreateDatasetTemplatesCopy(ctx context.Context, id str
 	return result, err
 }
 
-func (a *DatasetsService) executeCreateDatasetTemplatesCopy(r requestForDatasetsCreateDatasetTemplatesCopy) (*DatasetAddResponseBody, *http.Response, error) {
+func (a *QuestionsService) executeCreateDatasetTemplatesCopy(r requestForQuestionsCreateDatasetTemplatesCopy) (*DatasetAddResponseBody, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
@@ -159,7 +52,7 @@ func (a *DatasetsService) executeCreateDatasetTemplatesCopy(r requestForDatasets
 		localVarReturnValue  *DatasetAddResponseBody
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatasetsAPIService.CreateDatasetTemplatesCopy")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "QuestionsAPIService.CreateDatasetTemplatesCopy")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
@@ -194,7 +87,7 @@ func (a *DatasetsService) executeCreateDatasetTemplatesCopy(r requestForDatasets
 	// body params
 	localVarPostBody = r.templateCopyParamsWrapperBody
 	if r.ctx != nil {
-		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "DatasetsAPIService.CreateDatasetTemplatesCopy")
+		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "QuestionsAPIService.CreateDatasetTemplatesCopy")
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
@@ -241,35 +134,255 @@ func (a *DatasetsService) executeCreateDatasetTemplatesCopy(r requestForDatasets
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type requestForDatasetsDelete struct {
+type requestForQuestionsCreateDatasets struct {
 	ctx context.Context
-	ApiService *DatasetsService
+	ApiService *QuestionsService
+	datasetCreate *DatasetCreate
+}
+
+/*
+CreateDatasets Create a question
+
+Creates a question with the given steps and returns its UUID. The properties its steps read, and the options they ask, must already exist; creating a question creates none. Returns `400` on the same step problems as `PATCH /v1/datasets/{id}`. Requires the *Edit datasets* permission.
+*/
+func (a *QuestionsService) CreateDatasets(ctx context.Context, datasetCreate DatasetCreate) (*DatasetAddResponseBody, error) {
+	r := requestForQuestionsCreateDatasets{
+		ApiService: a,
+		ctx: ctx,
+		datasetCreate: &datasetCreate,
+	}
+	result, _, err := a.executeCreateDatasets(r)
+	return result, err
+}
+
+func (a *QuestionsService) executeCreateDatasets(r requestForQuestionsCreateDatasets) (*DatasetAddResponseBody, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *DatasetAddResponseBody
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "QuestionsAPIService.CreateDatasets")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/datasets"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.datasetCreate
+	if r.ctx != nil {
+		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "QuestionsAPIService.CreateDatasets")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+			var v ErrorModel
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type requestForQuestionsCreateDatasetsCopy struct {
+	ctx context.Context
+	ApiService *QuestionsService
+	id string
+	datasetCopyParamsWrapperBody *DatasetCopyParamsWrapperBody
+}
+
+/*
+CreateDatasetsCopy Copy a question
+
+Adds a copy of the question under the given name and returns the copy's ID. The copy has the original's description, visibility and steps, step IDs included, so it reads and writes the same properties, and its wording can be changed with `PATCH /v1/datasets/{id}` without changing the original's. Because their step IDs are the same, the copy and the original can't both be in one data collection. Returns `404` if the account has no such question. Requires the *View datasets* and *Edit datasets* permissions.
+*/
+func (a *QuestionsService) CreateDatasetsCopy(ctx context.Context, id string, datasetCopyParamsWrapperBody DatasetCopyParamsWrapperBody) (*DatasetAddResponseBody, error) {
+	r := requestForQuestionsCreateDatasetsCopy{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+		datasetCopyParamsWrapperBody: &datasetCopyParamsWrapperBody,
+	}
+	result, _, err := a.executeCreateDatasetsCopy(r)
+	return result, err
+}
+
+func (a *QuestionsService) executeCreateDatasetsCopy(r requestForQuestionsCreateDatasetsCopy) (*DatasetAddResponseBody, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *DatasetAddResponseBody
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "QuestionsAPIService.CreateDatasetsCopy")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/datasets/{id}/copy"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.datasetCopyParamsWrapperBody == nil {
+		return localVarReturnValue, nil, reportError("datasetCopyParamsWrapperBody is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.datasetCopyParamsWrapperBody
+	if r.ctx != nil {
+		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "QuestionsAPIService.CreateDatasetsCopy")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+			var v ErrorModel
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type requestForQuestionsDeleteDatasets struct {
+	ctx context.Context
+	ApiService *QuestionsService
 	id string
 }
 
 /*
-Delete Delete a dataset
+DeleteDatasets Delete a question
 
 Permanently removes the specified question. The properties its steps read are left alone. Returns `409` if a data collection that has left draft uses the question. Requires the *Edit datasets* permission.
 */
-func (a *DatasetsService) Delete(ctx context.Context, id string) error {
-	r := requestForDatasetsDelete{
+func (a *QuestionsService) DeleteDatasets(ctx context.Context, id string) error {
+	r := requestForQuestionsDeleteDatasets{
 		ApiService: a,
 		ctx: ctx,
 		id: id,
 	}
-	_, err := a.executeDelete(r)
+	_, err := a.executeDeleteDatasets(r)
 	return err
 }
 
-func (a *DatasetsService) executeDelete(r requestForDatasetsDelete) (*http.Response, error) {
+func (a *QuestionsService) executeDeleteDatasets(r requestForQuestionsDeleteDatasets) (*http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodDelete
 		localVarPostBody     interface{}
 		formFiles            []formFile
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatasetsAPIService.Delete")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "QuestionsAPIService.DeleteDatasets")
 	if err != nil {
 		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
@@ -299,7 +412,7 @@ func (a *DatasetsService) executeDelete(r requestForDatasetsDelete) (*http.Respo
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	if r.ctx != nil {
-		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "DatasetsAPIService.Delete")
+		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "QuestionsAPIService.DeleteDatasets")
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
@@ -337,28 +450,28 @@ func (a *DatasetsService) executeDelete(r requestForDatasetsDelete) (*http.Respo
 	return localVarHTTPResponse, nil
 }
 
-type requestForDatasetsGet struct {
+type requestForQuestionsGetDatasets struct {
 	ctx context.Context
-	ApiService *DatasetsService
+	ApiService *QuestionsService
 	id string
 }
 
 /*
-Get Get a dataset
+GetDatasets Get a question
 
 Returns the question identified by `id`: a section of a survey made of steps, each either a content screen or an answer screen over the options of a property. Requires the *View datasets* or *View public datasets* permission; returns `403` if the question is private and the caller only holds *View public datasets*. The response's `ETag` is the question's version; send it as `If-Match` when updating the question.
 */
-func (a *DatasetsService) Get(ctx context.Context, id string) (*DatasetChangelogBody, error) {
-	r := requestForDatasetsGet{
+func (a *QuestionsService) GetDatasets(ctx context.Context, id string) (*DatasetChangelogBody, error) {
+	r := requestForQuestionsGetDatasets{
 		ApiService: a,
 		ctx: ctx,
 		id: id,
 	}
-	result, _, err := a.executeGet(r)
+	result, _, err := a.executeGetDatasets(r)
 	return result, err
 }
 
-func (a *DatasetsService) executeGet(r requestForDatasetsGet) (*DatasetChangelogBody, *http.Response, error) {
+func (a *QuestionsService) executeGetDatasets(r requestForQuestionsGetDatasets) (*DatasetChangelogBody, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
@@ -366,7 +479,7 @@ func (a *DatasetsService) executeGet(r requestForDatasetsGet) (*DatasetChangelog
 		localVarReturnValue  *DatasetChangelogBody
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatasetsAPIService.Get")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "QuestionsAPIService.GetDatasets")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
@@ -396,7 +509,7 @@ func (a *DatasetsService) executeGet(r requestForDatasetsGet) (*DatasetChangelog
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	if r.ctx != nil {
-		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "DatasetsAPIService.Get")
+		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "QuestionsAPIService.GetDatasets")
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
@@ -443,112 +556,9 @@ func (a *DatasetsService) executeGet(r requestForDatasetsGet) (*DatasetChangelog
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type requestForDatasetsList struct {
+type requestForQuestionsListDatasetTemplates struct {
 	ctx context.Context
-	ApiService *DatasetsService
-}
-
-/*
-List List datasets
-
-Returns every question the account has, sorted alphabetically by name. Callers with only the *View public datasets* permission see solely questions marked as public. Requires the *View datasets* or *View public datasets* permission.
-*/
-func (a *DatasetsService) List(ctx context.Context) (*GetDatasetListRes, error) {
-	r := requestForDatasetsList{
-		ApiService: a,
-		ctx: ctx,
-	}
-	result, _, err := a.executeList(r)
-	return result, err
-}
-
-func (a *DatasetsService) executeList(r requestForDatasetsList) (*GetDatasetListRes, *http.Response, error) {
-	var (
-		localVarHTTPMethod   = http.MethodGet
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *GetDatasetListRes
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatasetsAPIService.List")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/v1/datasets"
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.ctx != nil {
-		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "DatasetsAPIService.List")
-	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-			var v ErrorModel
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
-type requestForDatasetsListDatasetTemplates struct {
-	ctx context.Context
-	ApiService *DatasetsService
+	ApiService *QuestionsService
 }
 
 /*
@@ -556,8 +566,8 @@ ListDatasetTemplates List template questions
 
 Returns the questions of the template account that `POST /v1/dataset-templates/{id}/copy` can copy into the account. Requires the *Edit datasets* permission.
 */
-func (a *DatasetsService) ListDatasetTemplates(ctx context.Context) (*GetDatasetListRes, error) {
-	r := requestForDatasetsListDatasetTemplates{
+func (a *QuestionsService) ListDatasetTemplates(ctx context.Context) (*GetDatasetListRes, error) {
+	r := requestForQuestionsListDatasetTemplates{
 		ApiService: a,
 		ctx: ctx,
 	}
@@ -565,7 +575,7 @@ func (a *DatasetsService) ListDatasetTemplates(ctx context.Context) (*GetDataset
 	return result, err
 }
 
-func (a *DatasetsService) executeListDatasetTemplates(r requestForDatasetsListDatasetTemplates) (*GetDatasetListRes, *http.Response, error) {
+func (a *QuestionsService) executeListDatasetTemplates(r requestForQuestionsListDatasetTemplates) (*GetDatasetListRes, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
@@ -573,7 +583,7 @@ func (a *DatasetsService) executeListDatasetTemplates(r requestForDatasetsListDa
 		localVarReturnValue  *GetDatasetListRes
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatasetsAPIService.ListDatasetTemplates")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "QuestionsAPIService.ListDatasetTemplates")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
@@ -602,7 +612,7 @@ func (a *DatasetsService) executeListDatasetTemplates(r requestForDatasetsListDa
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	if r.ctx != nil {
-		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "DatasetsAPIService.ListDatasetTemplates")
+		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "QuestionsAPIService.ListDatasetTemplates")
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
@@ -649,26 +659,129 @@ func (a *DatasetsService) executeListDatasetTemplates(r requestForDatasetsListDa
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type requestForDatasetsUpdate struct {
+type requestForQuestionsListDatasets struct {
 	ctx context.Context
-	ApiService *DatasetsService
+	ApiService *QuestionsService
+}
+
+/*
+ListDatasets List questions
+
+Returns every question the account has, sorted alphabetically by name. Callers with only the *View public datasets* permission see solely questions marked as public. Requires the *View datasets* or *View public datasets* permission.
+*/
+func (a *QuestionsService) ListDatasets(ctx context.Context) (*GetDatasetListRes, error) {
+	r := requestForQuestionsListDatasets{
+		ApiService: a,
+		ctx: ctx,
+	}
+	result, _, err := a.executeListDatasets(r)
+	return result, err
+}
+
+func (a *QuestionsService) executeListDatasets(r requestForQuestionsListDatasets) (*GetDatasetListRes, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *GetDatasetListRes
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "QuestionsAPIService.ListDatasets")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/datasets"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json", "application/problem+json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "QuestionsAPIService.ListDatasets")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+			var v ErrorModel
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type requestForQuestionsUpdateDatasets struct {
+	ctx context.Context
+	ApiService *QuestionsService
 	id string
 	ifMatch *string
 	datasetModify *DatasetModify
 }
 
-type DatasetsUpdateParams struct {
+type QuestionsUpdateDatasetsParams struct {
 	// The question&#39;s ETag when it was read. The change is saved only if the question has not changed since.
 	IfMatch *string
 }
 
 /*
-Update Update a dataset
+UpdateDatasets Update a question
 
 Updates the specified question. Only fields supplied in the request body are changed; `steps` replaces every step when `replaceSteps` is true. A question never changes the properties its steps read: change a step's options through the property. Returns `400` if a step has no ID or answer type, repeats another step's ID, depends on a step that is not earlier in the question, sends to the calculation without a property, reads a property the account does not have or an option that property lacks, splits a slider between other than two options, or asks an option another step of the question or of a data collection using it already asks. Returns `409` if replacing the steps would change what a step sends to the calculation while a data collection that has been sent uses the question. Send the question's `ETag` as `If-Match` to save the change only if nobody has changed the question since it was read; otherwise the request is rejected with `412`, and the error's `header.If-Match` detail carries the current `ETag`. Without `If-Match` the change is applied to the latest version, and `409` is returned if the question keeps changing concurrently while the update is retried. The response's `ETag` is the question's version after the change. Requires the *Edit datasets* permission.
 */
-func (a *DatasetsService) Update(ctx context.Context, id string, datasetModify DatasetModify, params *DatasetsUpdateParams) (map[string]interface{}, error) {
-	r := requestForDatasetsUpdate{
+func (a *QuestionsService) UpdateDatasets(ctx context.Context, id string, datasetModify DatasetModify, params *QuestionsUpdateDatasetsParams) (map[string]interface{}, error) {
+	r := requestForQuestionsUpdateDatasets{
 		ApiService: a,
 		ctx: ctx,
 		id: id,
@@ -677,11 +790,11 @@ func (a *DatasetsService) Update(ctx context.Context, id string, datasetModify D
 	if params != nil {
 		r.ifMatch = params.IfMatch
 	}
-	result, _, err := a.executeUpdate(r)
+	result, _, err := a.executeUpdateDatasets(r)
 	return result, err
 }
 
-func (a *DatasetsService) executeUpdate(r requestForDatasetsUpdate) (map[string]interface{}, *http.Response, error) {
+func (a *QuestionsService) executeUpdateDatasets(r requestForQuestionsUpdateDatasets) (map[string]interface{}, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
@@ -689,7 +802,7 @@ func (a *DatasetsService) executeUpdate(r requestForDatasetsUpdate) (map[string]
 		localVarReturnValue  map[string]interface{}
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatasetsAPIService.Update")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "QuestionsAPIService.UpdateDatasets")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
@@ -724,7 +837,7 @@ func (a *DatasetsService) executeUpdate(r requestForDatasetsUpdate) (map[string]
 	// body params
 	localVarPostBody = r.datasetModify
 	if r.ctx != nil {
-		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "DatasetsAPIService.Update")
+		r.ctx = context.WithValue(r.ctx, contextAuthenticatedOperation, "QuestionsAPIService.UpdateDatasets")
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {

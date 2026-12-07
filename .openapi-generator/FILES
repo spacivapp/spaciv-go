@@ -12,7 +12,6 @@ api_branding.go
 api_contributions.go
 api_dashboards.go
 api_data_collection.go
-api_datasets.go
 api_files.go
 api_floor_plans.go
 api_integrations.go
@@ -24,6 +23,7 @@ api_needs.go
 api_object_groups.go
 api_projects.go
 api_properties.go
+api_questions.go
 api_scenarios.go
 api_scripts.go
 api_service.go
@@ -235,10 +235,10 @@ docs/DatacollectionChangelogBody.md
 docs/DatacollectionContributor.md
 docs/DatasetAddResponseBody.md
 docs/DatasetChangelogBody.md
+docs/DatasetCopyParamsWrapperBody.md
 docs/DatasetCreate.md
 docs/DatasetModify.md
 docs/DatasetRes.md
-docs/DatasetsAPI.md
 docs/Directory.md
 docs/DirectoryPage.md
 docs/DuplicateResponseBody.md
@@ -465,6 +465,7 @@ docs/QuestionStepOneOf.md
 docs/QuestionStepOneOf1.md
 docs/QuestionStepRequest.md
 docs/QuestionStepRequestOneOf.md
+docs/QuestionsAPI.md
 docs/RankedPicksType.md
 docs/ReconcileReport.md
 docs/Record.md
@@ -784,6 +785,7 @@ model_datacollection_changelog_body.go
 model_datacollection_contributor.go
 model_dataset_add_response_body.go
 model_dataset_changelog_body.go
+model_dataset_copy_params_wrapper_body.go
 model_dataset_create.go
 model_dataset_modify.go
 model_dataset_res.go
