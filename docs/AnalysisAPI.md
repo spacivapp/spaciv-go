@@ -52,7 +52,7 @@ Other parameters are passed through a pointer to a apiCreateAnalyseRequest struc
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **xCalcReason** | **string** | Why the app asks, counted to measure the load it causes: data-change is a visualisation refreshing after the account&#39;s data changed. | 
+ **xCalcReason** | **string** | Why the app asks: data-change is a visualisation refreshing after the account&#39;s data changed. | 
  **calcBody** | [**CalcBody**](CalcBody.md) |  | 
 
 ### Return type

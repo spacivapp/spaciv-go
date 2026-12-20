@@ -29,7 +29,7 @@ type requestForAnalysisCreateAnalyse struct {
 }
 
 type AnalysisCreateAnalyseParams struct {
-	// Why the app asks, counted to measure the load it causes: data-change is a visualisation refreshing after the account&#39;s data changed.
+	// Why the app asks: data-change is a visualisation refreshing after the account&#39;s data changed.
 	XCalcReason *string
 }
 

@@ -2357,15 +2357,15 @@ paths:
         \ space* permission."
       operationId: analysis_create-analyse
       parameters:
-      - description: "Why the app asks, counted to measure the load it causes: data-change\
-          \ is a visualisation refreshing after the account's data changed."
+      - description: "Why the app asks: data-change is a visualisation refreshing\
+          \ after the account's data changed."
         explode: false
         in: header
         name: x-calc-reason
         required: false
         schema:
-          description: "Why the app asks, counted to measure the load it causes: data-change\
-            \ is a visualisation refreshing after the account's data changed."
+          description: "Why the app asks: data-change is a visualisation refreshing\
+            \ after the account's data changed."
           type: string
         style: simple
       requestBody:
